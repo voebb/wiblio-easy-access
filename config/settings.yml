@@ -1,4 +1,4 @@
-TODO_plugin_name:
-  plugin_name_enabled:
+zlb_easy_access:
+  zlb_easy_access_enabled:
     default: false
     client: true

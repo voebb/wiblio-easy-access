@@ -1,4 +1,4 @@
-# **Plugin Name** Plugin
+# **Zlb Easy Access** Plugin
 
 **Plugin Summary**
 

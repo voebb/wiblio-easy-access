@@ -3,7 +3,7 @@ en:
     admin:
       site_settings:
         categories:
-          TODO_plugin_name: "Plugin Name"
+          zlb_easy_access: "Zlb Easy Access"
   js:
-    discourse_plugin_name:
+    zlb_easy_access:
       placeholder: placeholder
