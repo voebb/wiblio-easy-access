@@ -1,4 +1,4 @@
-# **ZLB Easy Access** Plugin
+# ZLB Easy Access Plugin
 
 This plugin allows users to access discourse without confirming their email address.
 
@@ -9,6 +9,8 @@ It also adds some measurements to make this safer:
 
 ## Development
 
+The plugin requires the Discourse app around it for local development.
+
 ### Setup
 
 1. [Set up Discourse for local development](https://meta.discourse.org/t/set-up-a-local-discourse-development-environment/182882)
@@ -17,16 +19,14 @@ It also adds some measurements to make this safer:
 
 ### Tests
 
-You can run the ruby plugin specs with `bundle exec rake "plugin:spec[zlb-easy-access]"`
+From the root of the `discourse` repo, run:
+- `bin/rspec [<plugins/zlb-easy-assess/path-to-spec-files>]` to run Ruby tests
+- `bin/qunit [<path-to-tests>]` to run JavaScript tests 
 
-You can run the JS/Ember acceptance tests in the browser: `http://localhost:4200/tests`
+Visit http://localhost:4200/tests to run JavaScript acceptance tests in the browser.
 
-### Linting/Formatting
+### Linting & Formatting
 
-Discourse has a linter and formatter to make the plugin code adhere to their best practise and styleguide:
-
-```bash
-# needs to be run from within the discourse repo's root directory
-bin/lint --fix plugins/zlb-easy-access/**/*
-```
-
+From the root of the `discourse` repo, run:
+- `bin/lint plugins/zlb-easy-access` for linting
+- `bin/lint --fix plugins/zlb-easy-access` for formatting
