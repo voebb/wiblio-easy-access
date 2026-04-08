@@ -20,6 +20,7 @@ after_initialize do
   # Code which should run after Rails has finished booting
   InviteRedeemer.singleton_class.prepend(ZlbEasyAccess::InviteRedeemerExtension)
   SessionController.prepend(ZlbEasyAccess::SessionControllerExtension)
+  UsersController.prepend(ZlbEasyAccess::UsersControllerExtension)
 
   # Prevent trust_level from going above 0 for unconfirmed users
   register_modifier(
@@ -27,4 +28,6 @@ after_initialize do
     &ZlbEasyAccess::PreventUnconfirmedPromotionExtension::RECALCULATE
   )
   Promotion.prepend(ZlbEasyAccess::PreventUnconfirmedPromotionExtension::Review)
+
+  add_to_serializer(:current_user, :zlb_easy_access_email_confirmed) { object.email_confirmed? }
 end

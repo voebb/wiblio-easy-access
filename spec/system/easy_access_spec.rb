@@ -49,8 +49,6 @@ RSpec.describe "Easy access without immediate email confirmation" do
 
     expect(page).to have_css(".current-user", visible: true)
 
-    # TODO: we also need to make sure that users can confirm when logged in,
-    # but currently this is not possible yet.
     user_menu.sign_out
     expect(page).to have_css(".login-button")
 
@@ -60,6 +58,34 @@ RSpec.describe "Easy access without immediate email confirmation" do
 
     # User is redirected to topic from invite
     expect(page).to have_css("h1", text: "Super cool topic")
+    expect(user.email_confirmed?).to eq(true)
+  end
+
+  it "allows confirming the email while being logged in" do
+    invite_form.open(invite.invite_key)
+
+    find("#new-account-email").fill_in(with: "invitee@example.com")
+    invite_form.fill_username("invitee")
+    invite_form.fill_password("Supersecurepassword-")
+
+    invite_form.click_create_account
+
+    user = User.find_by(username: "invitee")
+    expect(user.email_confirmed?).to eq(false)
+
+    # User still received confirmation email
+    mail = ActionMailer::Base.deliveries.first
+    expect(mail.to).to contain_exactly("invitee@example.com")
+    activation_link = mail.body.to_s[%r{/u/activate-account/\S+}]
+
+    expect(page).to have_css(".current-user", visible: true)
+
+    # Confirming the account via link from the email
+    visit activation_link
+    activate_account.click_activate_account
+
+    expect(page).to have_css(".welcome-banner", text: "Welcome, invitee!")
+    expect(page).to have_current_path("/")
     expect(user.email_confirmed?).to eq(true)
   end
 
