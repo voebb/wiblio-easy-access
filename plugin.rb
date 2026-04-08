@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# name: zlb-easy-access
-# about: Allows users to access discourse without email confirmation.
+# name: ZLB Easy Access
+# about: Allows users to access Discourse without email confirmation.
 # meta_topic_id: TODO
 # version: 0.0.1
 # authors: bitcrowd
