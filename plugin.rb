@@ -15,11 +15,16 @@ module ::ZlbEasyAccess
 end
 
 require_relative "lib/zlb_easy_access/engine"
-require_relative "lib/zlb_easy_access/invite_redeemer_extension"
-require_relative "lib/zlb_easy_access/session_controller_extension"
 
 after_initialize do
   # Code which should run after Rails has finished booting
   InviteRedeemer.singleton_class.prepend(ZlbEasyAccess::InviteRedeemerExtension)
   SessionController.prepend(ZlbEasyAccess::SessionControllerExtension)
+
+  # Prevent trust_level from going above 0 for unconfirmed users
+  register_modifier(
+    :recalculate_trust_level,
+    &ZlbEasyAccess::PreventUnconfirmedPromotionExtension::RECALCULATE
+  )
+  Promotion.prepend(ZlbEasyAccess::PreventUnconfirmedPromotionExtension::Review)
 end
