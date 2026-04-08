@@ -14,6 +14,13 @@ RSpec.describe "Easy access without immediate email confirmation" do
     TopicInvite.create!(invite: invite, topic: topic)
   end
 
+  def wait_for_reset_password_email(user)
+    wait_for(timeout: 5) { ActionMailer::Base.deliveries.count != 0 }
+    mail = ActionMailer::Base.deliveries.last
+    expect(mail.to).to contain_exactly(user.email)
+    mail.body.to_s[%r{/u/password-reset/\S+}]
+  end
+
   it "allows registration via invite form, log out and back in and confirm email later" do
     invite_form.open(invite.invite_key)
 
@@ -54,5 +61,25 @@ RSpec.describe "Easy access without immediate email confirmation" do
     # User is redirected to topic from invite
     expect(page).to have_css("h1", text: "Super cool topic")
     expect(user.email_confirmed?).to eq(true)
+  end
+
+  context "for unconfirmed users" do
+    let(:login_form) { PageObjects::Pages::Login.new }
+    fab!(:user) { Fabricate(:user, email: "foo@bar.baz", password: "supersecurepassword") }
+
+    it "can reset password" do
+      expect(user).not_to be_email_confirmed
+      login_form.open.forgot_password
+      find("#username-or-email").fill_in(with: "foo@bar.baz")
+      find("button.forgot-password-reset").click
+
+      reset_password_link = wait_for_reset_password_email(user)
+      visit reset_password_link
+      find(".password-reset .btn-primary").click
+      find("#new-account-password").fill_in(with: "newsuperpassword")
+      find(".change-password-form .btn-primary").click
+
+      expect(page).to have_css(".header-dropdown-toggle.current-user")
+    end
   end
 end
