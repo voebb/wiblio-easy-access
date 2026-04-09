@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# name: ZLB Easy Access
+# name: zlb-easy-access
 # about: Allows users to access Discourse without email confirmation.
 # meta_topic_id: TODO
 # version: 0.0.1
