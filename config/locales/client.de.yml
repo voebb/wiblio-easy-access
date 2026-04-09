@@ -1,0 +1,13 @@
+de:
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          zlb_easy_access: "Zlb Easy Access"
+  js:
+    zlb_easy_access:
+      admin:
+        section_title: "ZLB Easy Access"
+        email_confirmed: "Email bestätigt"
+        resend_email: "Bestätigungs-Email erneut senden"
+        email_sent: "Bestätigungs-Email gesendet!"

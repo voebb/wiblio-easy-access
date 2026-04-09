@@ -6,4 +6,8 @@ en:
           zlb_easy_access: "Zlb Easy Access"
   js:
     zlb_easy_access:
-      placeholder: placeholder
+      admin:
+        section_title: "ZLB Easy Access"
+        email_confirmed: "Email confirmed"
+        resend_email: "Resend confirmation email"
+        email_sent: "Confirmation email sent!"

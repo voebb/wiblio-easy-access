@@ -1,17 +1,9 @@
 # frozen_string_literal: true
 
 RSpec.describe "Easy access without immediate email confirmation" do
-  let(:activate_account) { PageObjects::Pages::ActivateAccount.new }
-  let(:invite_form) { PageObjects::Pages::InviteForm.new }
-  let(:login_form) { PageObjects::Pages::Login.new }
-  let(:user_menu) { PageObjects::Components::UserMenu.new }
-  let(:invite) { Fabricate(:invite, email: nil, email_token: nil) }
-  let(:topic) { Fabricate(:topic_with_op, title: "Super cool topic") }
-
   before do
     Jobs.run_immediately!
     SiteSetting.zlb_easy_access_enabled = true
-    TopicInvite.create!(invite: invite, topic: topic)
   end
 
   def wait_for_reset_password_email(user)
@@ -21,72 +13,83 @@ RSpec.describe "Easy access without immediate email confirmation" do
     mail.body.to_s[%r{/u/password-reset/\S+}]
   end
 
-  it "allows registration via invite form, log out and back in and confirm email later" do
-    invite_form.open(invite.invite_key)
+  context "when user register via invitation form" do
+    let(:activate_account) { PageObjects::Pages::ActivateAccount.new }
+    let(:invite_form) { PageObjects::Pages::InviteForm.new }
+    let(:login_form) { PageObjects::Pages::Login.new }
+    let(:user_menu) { PageObjects::Components::UserMenu.new }
+    let(:invite) { Fabricate(:invite, email: nil, email_token: nil) }
+    let(:topic) { Fabricate(:topic_with_op, title: "Super cool topic") }
 
-    find("#new-account-email").fill_in(with: "invitee@example.com")
-    invite_form.fill_username("invitee")
-    invite_form.fill_password("Supersecurepassword-")
+    before { TopicInvite.create!(invite: invite, topic: topic) }
 
-    expect(invite_form).to have_valid_fields
+    it "allows registration via invite form, log out and back in and confirm email later" do
+      invite_form.open(invite.invite_key)
 
-    invite_form.click_create_account
+      find("#new-account-email").fill_in(with: "invitee@example.com")
+      invite_form.fill_username("invitee")
+      invite_form.fill_password("Supersecurepassword-")
 
-    expect(page).to have_current_path("/t/#{topic.slug}/#{topic.id}")
+      expect(invite_form).to have_valid_fields
 
-    user = User.find_by(username: "invitee")
-    expect(user.email_confirmed?).to eq(false)
+      invite_form.click_create_account
 
-    # User still received confirmation email
-    mail = ActionMailer::Base.deliveries.first
-    expect(mail.to).to contain_exactly("invitee@example.com")
-    activation_link = mail.body.to_s[%r{/u/activate-account/\S+}]
+      expect(page).to have_current_path("/t/#{topic.slug}/#{topic.id}")
 
-    # User logs out and back in
-    user_menu.sign_out
+      user = User.find_by(username: "invitee")
+      expect(user.email_confirmed?).to eq(false)
 
-    login_form.open.fill_username("invitee").fill_password("Supersecurepassword-").click_login
+      # User still received confirmation email
+      mail = ActionMailer::Base.deliveries.first
+      expect(mail.to).to contain_exactly("invitee@example.com")
+      activation_link = mail.body.to_s[%r{/u/activate-account/\S+}]
 
-    expect(page).to have_css(".current-user", visible: true)
+      # User logs out and back in
+      user_menu.sign_out
 
-    user_menu.sign_out
-    expect(page).to have_css(".login-button")
+      login_form.open.fill_username("invitee").fill_password("Supersecurepassword-").click_login
 
-    # Confirming the account via link from the email
-    visit activation_link
-    activate_account.click_activate_account
+      expect(page).to have_css(".current-user", visible: true)
 
-    # User is redirected to topic from invite
-    expect(page).to have_css("h1", text: "Super cool topic")
-    expect(user.email_confirmed?).to eq(true)
-  end
+      user_menu.sign_out
+      expect(page).to have_css(".login-button")
 
-  it "allows confirming the email while being logged in" do
-    invite_form.open(invite.invite_key)
+      # Confirming the account via link from the email
+      visit activation_link
+      activate_account.click_activate_account
 
-    find("#new-account-email").fill_in(with: "invitee@example.com")
-    invite_form.fill_username("invitee")
-    invite_form.fill_password("Supersecurepassword-")
+      # User is redirected to topic from invite
+      expect(page).to have_css("h1", text: "Super cool topic")
+      expect(user.email_confirmed?).to eq(true)
+    end
 
-    invite_form.click_create_account
+    it "allows confirming the email while being logged in" do
+      invite_form.open(invite.invite_key)
 
-    user = User.find_by(username: "invitee")
-    expect(user.email_confirmed?).to eq(false)
+      find("#new-account-email").fill_in(with: "invitee@example.com")
+      invite_form.fill_username("invitee")
+      invite_form.fill_password("Supersecurepassword-")
 
-    # User still received confirmation email
-    mail = ActionMailer::Base.deliveries.first
-    expect(mail.to).to contain_exactly("invitee@example.com")
-    activation_link = mail.body.to_s[%r{/u/activate-account/\S+}]
+      invite_form.click_create_account
 
-    expect(page).to have_css(".current-user", visible: true)
+      user = User.find_by(username: "invitee")
+      expect(user.email_confirmed?).to eq(false)
 
-    # Confirming the account via link from the email
-    visit activation_link
-    activate_account.click_activate_account
+      # User still received confirmation email
+      mail = ActionMailer::Base.deliveries.first
+      expect(mail.to).to contain_exactly("invitee@example.com")
+      activation_link = mail.body.to_s[%r{/u/activate-account/\S+}]
 
-    expect(page).to have_css(".welcome-banner", text: "Welcome, invitee!")
-    expect(page).to have_current_path("/")
-    expect(user.email_confirmed?).to eq(true)
+      expect(page).to have_css(".current-user", visible: true)
+
+      # Confirming the account via link from the email
+      visit activation_link
+      activate_account.click_activate_account
+
+      expect(page).to have_css(".welcome-banner", text: "Welcome, invitee!")
+      expect(page).to have_current_path("/")
+      expect(user.email_confirmed?).to eq(true)
+    end
   end
 
   context "for unconfirmed users" do
@@ -106,6 +109,42 @@ RSpec.describe "Easy access without immediate email confirmation" do
       find(".change-password-form .btn-primary").click
 
       expect(page).to have_css(".header-dropdown-toggle.current-user")
+    end
+  end
+
+  context "for admins" do
+    let(:activate_account) { PageObjects::Pages::ActivateAccount.new }
+    fab!(:admin)
+    fab!(:user)
+
+    before { sign_in(admin) }
+
+    it "shows email confirmed status and allows to resend the confirmation mail" do
+      visit("/admin/users/#{user.id}/#{user.username}")
+      within(".admin-user-details-outlet") do
+        expect(page).to have_text("Email confirmed")
+        expect(page).to have_text("No")
+        expect(page).to have_css("button", text: "Resend confirmation email")
+        click_button("Resend confirmation email")
+        expect(page).to have_text("Confirmation email sent!")
+      end
+
+      mail = ActionMailer::Base.deliveries.first
+      activation_link = mail.body.to_s[%r{/u/activate-account/\S+}]
+
+      using_session(:user_session) do
+        sign_in(user)
+        visit activation_link
+        activate_account.click_activate_account
+        expect(page).to have_css(".welcome-banner", text: "Welcome, #{user.username}!")
+      end
+
+      visit("/admin/users/#{user.id}/#{user.username}")
+      within(".admin-user-details-outlet") do
+        expect(page).to have_text("Email confirmed")
+        expect(page).to have_text("Yes")
+        expect(page).to have_no_css("button", text: "Resend confirmation email")
+      end
     end
   end
 end

@@ -30,4 +30,7 @@ after_initialize do
   Promotion.prepend(ZlbEasyAccess::PreventUnconfirmedPromotionExtension::Review)
 
   add_to_serializer(:current_user, :zlb_easy_access_email_confirmed) { object.email_confirmed? }
+  add_to_serializer(:admin_detailed_user, :zlb_easy_access_email_confirmed) do
+    object.email_confirmed?
+  end
 end

@@ -6,6 +6,7 @@ It also adds some measurements to make this safer:
 
 - Users with unconfirmed email address cannot advance their initial trust level.
 - Users with unconfirmed email address, where emails bounce are suspended immediately.
+- Admins can see on the user show page, if the user was confirmed and resend the confirmation email if they are not.
 
 ## Development
 
