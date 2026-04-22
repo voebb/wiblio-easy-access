@@ -72,6 +72,7 @@ RSpec.describe "Easy access without immediate email confirmation" do
 
       invite_form.click_create_account
 
+      expect(page).to have_content("Super cool topic")
       user = User.find_by(username: "invitee")
       expect(user.email_confirmed?).to eq(false)
 
@@ -109,6 +110,20 @@ RSpec.describe "Easy access without immediate email confirmation" do
       find(".change-password-form .btn-primary").click
 
       expect(page).to have_css(".header-dropdown-toggle.current-user")
+    end
+
+    context "for email bounces more than the threshold" do
+      let(:incoming_email) { Fabricate(:incoming_email, user: user) }
+
+      before do
+        SiteSetting.zlb_easy_access_unconfirmed_email_bounce_threshold = 2
+        mail = Email::Receiver.new(email(:bounced_email)).mail
+        2.times { DiscourseEvent.trigger(:email_bounce, mail, incoming_email, nil) }
+      end
+
+      it "suspends the user" do
+        expect(user.reload).to be_suspended
+      end
     end
   end
 

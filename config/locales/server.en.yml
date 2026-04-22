@@ -1,2 +1,7 @@
 en:
-  placeholder: placeholder
+  site_settings:
+    zlb_easy_access_unconfirmed_email_bounce_threshold: "Number of email bounces before an unconfirmed user is suspended"
+    zlb_easy_access_delete_unconfirmed_suspended_users_after: "Time after which unconfirmed, suspended users are deleted (Number of days)"
+
+  zlb_easy_access:
+    unconfirmed_suspension: "You have been suspended, because there is something wrong with the E-Mail address that you provided."

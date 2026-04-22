@@ -33,4 +33,15 @@ after_initialize do
   add_to_serializer(:admin_detailed_user, :zlb_easy_access_email_confirmed) do
     object.email_confirmed?
   end
+
+  register_user_custom_field_type(
+    ZlbEasyAccess::EmailBounceHandler::UNCONFIRMED_EMAIL_BOUNCES_KEY,
+    :integer,
+  )
+
+  on(:email_bounce) do |mail, incoming_email, _email_log|
+    if incoming_email.user
+      ZlbEasyAccess::EmailBounceHandler.handle_bounce(mail, incoming_email.user)
+    end
+  end
 end

@@ -1,0 +1,6 @@
+de:
+  site_settings:
+    zlb_easy_access_unconfirmed_email_bounce_threshold: "Anzahl der fehlgeschlagenen E-Mail Zustellungsversuche bis ein unbestätigter Nutzer gesperrt wird."
+    zlb_easy_access_delete_unconfirmed_suspended_users_after: "Zeit nach der unbestätigte, gesperrte Nutzer gelöscht werden (Anzahl Tage)"
+  zlb_easy_access:
+    unconfirmed_suspension: "Du wurdest gesperrt, da etwas mit der E-Mail-Adresse, die du angegeben hast, nicht stimmt."
