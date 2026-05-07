@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe ZlbEasyAccess::EmailBounceHandler do
-  subject(:handler) { described_class.new(mail, user.reload) }
+  subject(:handler) { described_class.new(mail, incoming_email) }
 
   let(:user) { Fabricate(:user) }
   let(:bounce_threshold) { 3 }
@@ -9,6 +9,7 @@ RSpec.describe ZlbEasyAccess::EmailBounceHandler do
   let(:confirmed) { false }
   let(:enabled) { true }
   let(:mail) { Email::Receiver.new(email(:bounced_email)).mail }
+  let(:incoming_email) { Fabricate(:incoming_email, from_address: user.email) }
 
   before do
     SiteSetting.zlb_easy_access_enabled = enabled
@@ -19,16 +20,28 @@ RSpec.describe ZlbEasyAccess::EmailBounceHandler do
   describe ".handle_bounce" do
     it "delegates to a new instance" do
       instance = instance_double(described_class)
-      allow(described_class).to receive(:new).with(mail, user).and_return(instance)
+      allow(described_class).to receive(:new).with(mail, incoming_email).and_return(instance)
       allow(instance).to receive(:handle_bounce)
 
-      described_class.handle_bounce(mail, user)
+      described_class.handle_bounce(mail, incoming_email)
 
       expect(instance).to have_received(:handle_bounce)
     end
   end
 
   describe "#handle_bounce" do
+    context "when the user is not found" do
+      let(:incoming_email) { Fabricate(:incoming_email, from_address: "nonexistent@example.com") }
+
+      it "returns early without updating bounces or suspending" do
+        allow(user).to receive(:save_custom_fields)
+        allow(UserSuspender).to receive(:new)
+        handler.handle_bounce
+        expect(user).not_to have_received(:save_custom_fields)
+        expect(UserSuspender).not_to have_received(:new)
+      end
+    end
+
     context "with a soft bounce" do
       let(:mail) { Email::Receiver.new(email(:soft_bounce_via_verp)).mail }
 
@@ -40,6 +53,7 @@ RSpec.describe ZlbEasyAccess::EmailBounceHandler do
         expect(UserSuspender).not_to have_received(:new)
       end
     end
+
     context "when the user's email is confirmed" do
       let(:confirmed) { true }
 
@@ -80,13 +94,13 @@ RSpec.describe ZlbEasyAccess::EmailBounceHandler do
       it "always increments the bounce count" do
         user.custom_fields[key] = 0
         handler.handle_bounce
-        expect(user.custom_fields[key].to_i).to eq(1)
+        expect(user.reload.custom_fields[key].to_i).to eq(1)
       end
 
       it "initialises bounce count from nil before incrementing" do
         user.custom_fields[key] = nil
         handler.handle_bounce
-        expect(user.custom_fields[key].to_i).to eq(1)
+        expect(user.reload.custom_fields[key].to_i).to eq(1)
       end
 
       context "when bounce count after incrementing is below the threshold" do
@@ -130,9 +144,10 @@ RSpec.describe ZlbEasyAccess::EmailBounceHandler do
         end
 
         context "with a user in a different locale" do
+          let(:user) { Fabricate(:user, locale: "de") }
+
           it "responds with a tanslated message" do
             suspender = instance_double(UserSuspender)
-            allow(user).to receive(:effective_locale).and_return("de")
             allow(suspender).to receive(:suspend)
             allow(UserSuspender).to receive(:new).with(
               user,

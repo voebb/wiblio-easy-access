@@ -3,16 +3,17 @@ module ZlbEasyAccess
   class EmailBounceHandler
     UNCONFIRMED_EMAIL_BOUNCES_KEY = "unconfirmed_email_bounces"
 
-    def self.handle_bounce(email, user)
-      new(email, user).handle_bounce
+    def self.handle_bounce(email, incoming_email)
+      new(email, incoming_email).handle_bounce
     end
 
-    def initialize(email, user)
+    def initialize(email, incoming_email)
       @email = email
-      @user = user
+      @user = User.find_by_email(incoming_email.from_address)
     end
 
     def handle_bounce
+      return if user.blank?
       return unless SiteSetting.zlb_easy_access_enabled
       log_bounce_info
 

@@ -113,7 +113,7 @@ RSpec.describe "Easy access without immediate email confirmation" do
     end
 
     context "for email bounces more than the threshold" do
-      let(:incoming_email) { Fabricate(:incoming_email, user: user) }
+      let(:incoming_email) { Fabricate(:incoming_email, from_address: user.email) }
 
       before do
         SiteSetting.zlb_easy_access_unconfirmed_email_bounce_threshold = 2

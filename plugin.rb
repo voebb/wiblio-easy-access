@@ -40,8 +40,6 @@ after_initialize do
   )
 
   on(:email_bounce) do |mail, incoming_email, _email_log|
-    if incoming_email.user
-      ZlbEasyAccess::EmailBounceHandler.handle_bounce(mail, incoming_email.user)
-    end
+    ZlbEasyAccess::EmailBounceHandler.handle_bounce(mail, incoming_email)
   end
 end
