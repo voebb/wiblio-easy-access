@@ -30,18 +30,20 @@ module ZlbEasyAccess
     attr_reader :user
 
     def log_bounce_info
+      bounce_logger.info("================================================")
       bounce_logger.info(
-        "user_id=#{@user.id} " \
-          "user_email=#{@user.email.inspect} " \
-          "email_confirmed=#{@user.email_confirmed?} " \
-          "user_suspended=#{@user.suspended?} " \
-          "mail_from=#{@email.from.inspect} " \
-          "mail_to=#{@email.to.inspect} " \
-          "message_id=#{@email.message_id.inspect} " \
-          "subject=#{@email.subject.inspect} " \
-          "bounced=#{@email.bounced?} " \
-          "error_status=#{Array.wrap(@email.error_status).inspect} " \
-          "soft_bounce=#{soft_bounce?}",
+        "user_id=#{@user&.id} " \
+          "user_email=#{@user&.email.inspect} " \
+          "email_confirmed=#{@user&.email_confirmed?} " \
+          "user_suspended=#{@user&.suspended?} " \
+          "mail_from=#{@email&.from.inspect} " \
+          "mail_to=#{@email&.to.inspect} " \
+          "message_id=#{@email&.message_id.inspect} " \
+          "subject=#{@email&.subject.inspect} " \
+          "bounced=#{@email&.bounced?} " \
+          "error_status=#{Array.wrap(@email&.error_status).inspect} " \
+          "soft_bounce=#{soft_bounce?} " \
+          "email=#{@email.inspect}",
       )
     end
 
