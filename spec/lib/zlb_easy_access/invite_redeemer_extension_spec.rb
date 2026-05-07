@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 RSpec.describe ZlbEasyAccess::InviteRedeemerExtension do
   describe ".create_user_from_invite" do
     subject(:user) do

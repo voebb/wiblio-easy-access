@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 RSpec.describe ZlbEasyAccess::SessionControllerExtension do
   let(:test_class) do
     Class
