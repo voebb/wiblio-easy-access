@@ -40,10 +40,6 @@ after_initialize do
   )
 
   on(:email_bounce) do |mail, incoming_email, _email_log|
-    bounce_logger = ::Logger.new(Rails.root.join("log/email_bounce.log"))
-    bounce_logger.info("========EMAIL BOUNCE HOOK RECEIVED=============")
-    bounce_logger.info("mail=#{mail.inspect} ")
-    bounce_logger.info("incoming_email=#{incoming_email.inspect}")
     ZlbEasyAccess::EmailBounceHandler.handle_bounce(mail, incoming_email)
   end
 end

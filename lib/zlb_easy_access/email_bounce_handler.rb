@@ -4,8 +4,6 @@ module ZlbEasyAccess
     UNCONFIRMED_EMAIL_BOUNCES_KEY = "unconfirmed_email_bounces"
 
     def self.handle_bounce(email, incoming_email)
-      bounce_logger ||= ::Logger.new(Rails.root.join("log/email_bounce.log"))
-      bounce_logger.info("========EMAIL BOUNCE HANDLER CALLED=============")
       new(email, incoming_email).handle_bounce
     end
 
@@ -16,7 +14,6 @@ module ZlbEasyAccess
 
     def handle_bounce
       return unless SiteSetting.zlb_easy_access_enabled
-      bounce_logger.info("user_id=#{@user&.id} ")
       return if user.blank?
 
       return if user.email_confirmed?
@@ -31,10 +28,6 @@ module ZlbEasyAccess
     private
 
     attr_reader :user
-
-    def bounce_logger
-      @bounce_logger ||= ::Logger.new(Rails.root.join("log/email_bounce.log"))
-    end
 
     def soft_bounce?
       Array
