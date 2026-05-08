@@ -3,7 +3,7 @@
 # name: zlb-easy-access
 # about: Allows users to access Discourse without email confirmation.
 # meta_topic_id: TODO
-# version: 0.0.1
+# version: 0.0.2
 # authors: bitcrowd
 # url: https://github.com/bitcrowd/zlb-easy-access
 # required_version: 2.7.0
