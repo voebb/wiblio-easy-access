@@ -37,35 +37,52 @@ From the root of the `discourse` repo, run:
 
 ## Deployment
 
-The plugin is installed in ZLB's `dev` environment https://dev.wiblio.org/.
+The plugin is deployed to all ZLB Wiblio environments:
 
-To deploy the latest changes:
+| Environment | URL                         | Management |
+| ----------- | --------------------------- | ---------- |
+| dev         | https://dev.wiblio.org/     | VM         |
+| staging     | https://staging.wiblio.org/ | kubernetes |
+| production  | https://wiblio.org/         | kubernetes |
 
-1. Checkout the `dev` branch locally add the latest changes:
+To deploy changes:
 
-```bash
-git checkout dev && git fetch && git reset --hard origin/main
-```
+1. **Checkout the `<Environment>` branch locally (e.g. `staging`) and set it to the latest changes of its base stage branch (e.g. `main`)**
 
-2. Connect to the server:
+   This is our convention for deployment stages:
 
-```bash
-ssh user@dev.wiblio.org
-```
+   | Environment | Branch     | Base    |
+   | ----------- | ---------- | ------- |
+   | dev         | dev        | main    |
+   | staging     | staging    | main    |
+   | production  | production | staging |
 
-3. Elevate user permissions on the server:
+   ```bash
+   git checkout staging && git fetch && git reset --hard origin/main
+   ```
 
-```bash
-sudo su
-```
+   For `production`, this would be:
 
-4. Rebuild the Discourse container:
+   ```bash
+   git checkout production && git fetch && git reset --hard origin/staging
+   ```
 
-```bash
-/var/discourse/launcher rebuild app
-```
+2. **Trigger the deployment pipeline**
 
-Rebuilding will update Discourse itself and all installed plugins to the latest versions and restart the app.
+   Push the respective updated branch:
+
+   ```bash
+   git push <Environment>
+   ```
+
+   For `kubernetes` managed environments, that's all you need to do. [Renovate bot](https://docs.renovatebot.com/) will pick up the changes and deploy in environment within the next 30 minutes.
+
+   For `VM` managed environments (`dev`), the build needs to be triggered manually:
+   1. Connect to the server: `ssh user@dev.wiblio.org`
+   2. Elevate user permissions on the server: `sudo su`
+   3. Rebuild the Discourse container: `/var/discourse/launcher rebuild app`
+
+   Rebuilding will update Discourse itself and all installed plugins to the latest versions and restart the app.
 
 ### Add Deployment
 
