@@ -39,11 +39,11 @@ From the root of the `discourse` repo, run:
 
 The plugin is deployed to all ZLB Wiblio environments:
 
-| Environment | URL                         | Management |
-| ----------- | --------------------------- | ---------- |
-| dev         | https://dev.wiblio.org/     | VM         |
-| staging     | https://staging.wiblio.org/ | kubernetes |
-| production  | https://wiblio.org/         | kubernetes |
+| Environment | URL                         | Management | Deploy method  |
+| ----------- | --------------------------- | ---------- | -------------- |
+| dev         | https://dev.wiblio.org/     | VM         | manual rebuild |
+| staging     | https://staging.wiblio.org/ | kubernetes | automatic      |
+| production  | https://wiblio.org/         | kubernetes | manual trigger |
 
 To deploy changes:
 
@@ -75,7 +75,7 @@ To deploy changes:
    git push <Environment>
    ```
 
-   For `kubernetes` managed environments, that's all you need to do. [Renovate bot](https://docs.renovatebot.com/) will pick up the changes and deploy in environment within the next 30 minutes.
+   For `kubernetes` managed environments, that's all you need to do. [Renovate bot](https://docs.renovatebot.com/) will pick up the changes and deploy in environment within the next 30 minutes. The `staging` environment will auto-deploy with the change. For `production`, you need manual action from somebody at infra.run.
 
    For `VM` managed environments (`dev`), the build needs to be triggered manually:
    1. Connect to the server: `ssh user@dev.wiblio.org`
@@ -86,7 +86,9 @@ To deploy changes:
 
 ### Add Deployment
 
-To add the plugin to another Discourse instance from ZLB follow the guide to [install plugins on a self-hosted site](https://meta.discourse.org/t/install-plugins-on-a-self-hosted-site/19157). Use a GH personal access token with read access to the repository for the Git URL and point it to a branch matching the environment:
+To add the plugin to a Discourse instance from ZLB managed by infra.run, follow the guide in the [wiki](https://zlb.openproject.eu/projects/d30-umsetzung-hosting-betrieb-and-entwicklung/wiki/deployments#op-frag-deployment).
+
+To add the plugin to another Discourse instance follow the guide to [install plugins on a self-hosted site](https://meta.discourse.org/t/install-plugins-on-a-self-hosted-site/19157). Use a GitHub personal access token with read access to the repository for the Git URL and point it to a branch matching the environment:
 
 ```yml
 hooks:
