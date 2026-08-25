@@ -96,5 +96,5 @@ hooks:
     - exec:
         cd: "$home/plugins"
         cmd:
-          - git clone -b <branch-name> https://<token>@github.com/bitcrowd/zlb-easy-access.git
+          - git clone -b <branch-name> https://<token>@github.com/voebb/zlb-easy-access.git
 ```

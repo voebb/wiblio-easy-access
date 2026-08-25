@@ -5,7 +5,7 @@
 # meta_topic_id: TODO
 # version: 0.0.1
 # authors: bitcrowd
-# url: https://github.com/bitcrowd/zlb-easy-access
+# url: https://github.com/voebb/zlb-easy-access
 # required_version: 2.7.0
 
 enabled_site_setting :zlb_easy_access_enabled
