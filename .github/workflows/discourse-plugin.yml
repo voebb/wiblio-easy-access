@@ -4,13 +4,12 @@ on:
   push:
     branches:
       - main
+      - "d-compat/*"
   pull_request:
+  workflow_dispatch:
 
 jobs:
   ci:
-    strategy:
-      matrix:
-        core_ref: [main, v2026.5.0-latest]
-    uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
-    with:
-      core_ref: ${{ matrix.core_ref }}
+    uses: voebb/discourse-workflows/.github/workflows/plugin-ci.yml@main
+    secrets:
+      slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}

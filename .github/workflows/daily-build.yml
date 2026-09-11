@@ -1,0 +1,15 @@
+name: Daily build
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1-5" # 03:00 UTC, Monday to Friday
+
+jobs:
+  ci:
+    uses: voebb/discourse-workflows/.github/workflows/scheduled-build.yml@main
+    with:
+      floating_ref: release
+      label: "Daily build"
+    secrets:
+      slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
