@@ -3,13 +3,13 @@ name: Weekly build
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 3 * * 1" # 03:00 UTC, Monday
+    - cron: "0 3 1,15 * *" # 03:00 UTC, 1st and 15th of the month
 
 jobs:
   ci:
     uses: voebb/discourse-workflows/.github/workflows/scheduled-build.yml@main
     with:
       floating_ref: latest
-      label: "Weekly build"
+      label: "Bi-weekly build"
     secrets:
       slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
