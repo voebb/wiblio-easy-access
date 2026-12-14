@@ -157,7 +157,7 @@ RSpec.describe "Easy access without immediate email confirmation" do
     it "hides the resend control when email is disabled" do
       SiteSetting.disable_emails = "yes"
       visit("/admin/users/#{user.id}/#{user.username}")
-      expect(page).to have_css(".admin-user__details", text: user.username)
+      expect(page).to have_css(".display-row.username", text: user.username)
       expect(page).to have_no_css(".w-easy-access")
     end
 
