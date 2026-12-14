@@ -1,69 +1,70 @@
-# ZLB Easy Access Plugin
+# Wiblio Easy Access
 
-| Discourse version | Status                                                                                                                                                                              |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `release`         | [![Daily build](https://github.com/voebb/zlb-easy-access/actions/workflows/daily-build.yml/badge.svg)](https://github.com/voebb/zlb-community/actions/workflows/daily-build.yml)    |
-| `latest`          | [![Weekly build](https://github.com/voebb/zlb-easy-access/actions/workflows/weekly-build.yml/badge.svg)](https://github.com/voebb/zlb-community/actions/workflows/weekly-build.yml) |
+Wiblio Easy Access is a fork of [ZLB Easy Access](https://github.com/voebb/zlb-easy-access),
+originally developed by bitcrowd and the ZLB Easy Access contributors. The Git
+history retains the original contributions through `a55b901` and the ongoing
+Wiblio work. The original MIT license is included in `LICENSE`.
 
-This plugin allows users to access discourse without confirming their email address.
+Invited members can confirm their email address after joining. Discourse still
+sends the confirmation email. Staff can check the confirmation status and resend
+the message from the admin user page. Unconfirmed accounts cannot advance beyond
+the configured initial trust level.
 
-It also adds some measurements to make this safer:
+## Setup and upgrades
 
-- Users with unconfirmed email address cannot advance their initial trust level.
-- Users with unconfirmed email address, where emails hard bounce are suspended after a configurable bounce threshold.
-- Suspended, unconfirmed users are deleted after a configurable timeframe.
-- Admins can see on the user show page, if the user was confirmed and resend the confirmation email if they are not.
+Install in `plugins/wiblio-easy-access` on Discourse 2026.11 or later. Run only
+one version of Easy Access at a time. When replacing the original plugin, copy
+the two numeric settings before enabling the new plugin.
 
-## Development
+Easy Access requires local logins, outgoing email for everyone and
+DiscourseConnect login turned off. On Wiblio Dev and Team, leave it disabled.
+The gateway manages personal sign-in links and account suspensions independently.
+When DiscourseConnect handles login, local login is disabled or email is
+restricted, the plugin leaves account activation and trust levels to Discourse.
+It also hides its email controls and skips bounce processing and deletion.
 
-The plugin requires the Discourse app around it for local development.
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `wiblio_easy_access_enabled` | false | Enable deferred email confirmation for local invitations |
+| `wiblio_easy_access_unconfirmed_email_bounce_threshold` | 3 | Distinct permanent delivery failures before suspension |
+| `wiblio_easy_access_auto_delete_bounced_users` | false | Allow removal of accounts newly suspended by this plugin |
+| `wiblio_easy_access_delete_unconfirmed_suspended_users_after` | 5 | Days from a qualifying suspension to the earliest daily cleanup |
 
-### Setup
+### Suspension and deletion in version 1.1
 
-1. [Set up Discourse for local development](https://meta.discourse.org/t/set-up-a-local-discourse-development-environment/182882)
-2. Clone this repo into the `discourse/plugins/` folder
-3. Migrate the database including migrations from plugins: `LOAD_PLUGINS=1 bin/rails db:migrate`
+The plugin accepts permanent failures only for a matching Discourse delivery log
+with a single recipient at the current primary address. It reuses the existing
+`unconfirmed_email_bounces` counter and keeps up to the configured threshold of
+recent delivery IDs to avoid counting repeated reports for the same message.
 
-### Tests
+Automatic deletion requires explicit opt-in both when the suspension is issued
+and when cleanup runs. The job checks the exact suspension history entry and
+expiry. Earlier suspensions have no marker and remain untouched. Replacing a
+suspension invalidates the old marker. Staff, linked DiscourseConnect accounts,
+accounts with posts and users who have since confirmed their address are
+excluded from deletion. Clearing the option stops cleanup. Turning it back on
+can resume cleanup for previously marked suspensions.
 
-From the root of the `discourse` repo, run:
+The plugin uses Discourse custom fields. No database migration is required.
+Discourse's own inactive and unactivated user cleanup settings are independent.
 
-- `bin/rspec [<plugins/zlb-easy-assess/path-to-spec-files>]` to run Ruby tests
-- `bin/qunit [<path-to-tests>]` to run JavaScript tests
+## Tests
 
-Visit http://localhost:4200/tests to run JavaScript acceptance tests in the browser.
+From the Discourse root, use an isolated test database and run
 
-### Linting & Formatting
-
-From the root of the `discourse` repo, run:
-
-- `bin/lint plugins/zlb-easy-access` for linting
-- `bin/lint --fix plugins/zlb-easy-access` for formatting
-
-## Deployment
-
-| Environment | URL                         | Deploy method  |
-| ----------- | --------------------------- | -------------- |
-| staging     | https://staging.wiblio.org/ | automatic      |
-| production  | https://wiblio.org/         | manual trigger |
-
-Pushing to the `main` and any `d-compat/*` branch automatically triggers a deployment to the `staging` environment. Discourse [compatibility mechanism](https://meta.discourse.org/t/pinning-plugin-and-theme-versions-for-older-discourse-installs-d-compat-branches/272665) then chooses which branch to use for building the Docker image.
-
-If a `d-compat/` branch exists for the [version of Discourse](https://releases.discourse.org/) currently running on `staging`, the tip of that branch is what will be deployed to `staging`. This means that changes may need to be backported from `main` to a `d-compat` branch in order to actually be deployed.
-
-Deploying to `production` is promoting an image from `staging` to `production` and needs manual action from somebody at infra.run.
-
-### Add Deployment
-
-To add the plugin to a Discourse instance from ZLB managed by infra.run, follow the guide in the [wiki](https://zlb.openproject.eu/projects/d30-umsetzung-hosting-betrieb-and-entwicklung/wiki/deployments#op-frag-deployment).
-
-To add the plugin to another Discourse instance follow the guide to [install plugins on a self-hosted site](https://meta.discourse.org/t/install-plugins-on-a-self-hosted-site/19157). Use a GitHub personal access token with read access to the repository for the Git URL:
-
-```yml
-hooks:
-  after_code:
-    - exec:
-        cd: "$home/plugins"
-        cmd:
-          - git clone https://<token>@github.com/voebb/zlb-easy-access.git
+```sh
+LOAD_PLUGINS=1 bin/rspec plugins/wiblio-easy-access/spec
 ```
+
+The password and reset-link tests select password mode in their test setup.
+A separate example verifies that the Discourse email code form stays available
+when code login is enabled. These examples do not change forum login settings.
+
+## Continuous integration
+
+The weekday build checks `release`. The Sunday build checks `latest`. The
+compatibility job runs on Mondays or by manual dispatch. For a missing
+`d-compat/YYYY.M` branch it tests the default-branch commit against the exact
+stable release revision before creating the branch. Existing branches are
+tested at their current tip. The job reports the result of the dispatched run.
+No notification credentials are required.

@@ -1,13 +1,16 @@
-plugins:
-  zlb_easy_access_enabled:
+wiblio_easy_access:
+  wiblio_easy_access_enabled:
     default: false
     client: true
-  zlb_easy_access_unconfirmed_email_bounce_threshold:
+  wiblio_easy_access_unconfirmed_email_bounce_threshold:
     default: 3
     type: integer
     min: 1
     client: false
-  zlb_easy_access_delete_unconfirmed_suspended_users_after:
+  wiblio_easy_access_auto_delete_bounced_users:
+    default: false
+    client: false
+  wiblio_easy_access_delete_unconfirmed_suspended_users_after:
     default: 5
     type: integer
     min: 1

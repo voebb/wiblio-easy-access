@@ -2,12 +2,12 @@
 
 require "promotion"
 
-RSpec.describe ZlbEasyAccess::PreventUnconfirmedPromotionExtension do
+RSpec.describe WiblioEasyAccess::PreventUnconfirmedPromotionExtension do
   let(:promotion) { Promotion.new(user) }
 
   let(:enabled) { true }
 
-  before { SiteSetting.zlb_easy_access_enabled = enabled }
+  before { SiteSetting.wiblio_easy_access_enabled = enabled }
 
   shared_context "with user TL1 requisites" do
     before do
@@ -71,8 +71,20 @@ RSpec.describe ZlbEasyAccess::PreventUnconfirmedPromotionExtension do
         include_examples "does not change trust level"
       end
 
+      context "when login is managed by DiscourseConnect" do
+        before do
+          SiteSetting.discourse_connect_url = "https://login.example.com"
+          SiteSetting.discourse_connect_secret = SecureRandom.hex(32)
+          SiteSetting.enable_discourse_connect = true
+        end
+
+        include_context "with user TL1 requisites"
+        include_examples "change trust level", 1
+      end
+
       context "when the plugin is disabled" do
         let(:enabled) { false }
+
         include_examples "change trust level", 1
         include_context "with user TL1 requisites"
       end
@@ -116,6 +128,12 @@ RSpec.describe ZlbEasyAccess::PreventUnconfirmedPromotionExtension do
       include_context "with user TL1 requisites"
       include_context "with user TL2 requisites"
 
+      it "preserves core promotion when mail is disabled" do
+        SiteSetting.disable_emails = "yes"
+        Promotion.recalculate(user)
+        expect(user.reload.trust_level).to eq(2)
+      end
+
       it "does not promote the user" do
         Promotion.recalculate(user)
         expect(user.trust_level).to eq(0)
@@ -123,6 +141,7 @@ RSpec.describe ZlbEasyAccess::PreventUnconfirmedPromotionExtension do
 
       context "when the plugin is disabled" do
         let(:enabled) { false }
+
         include_context "with user TL1 requisites"
         include_context "with user TL2 requisites"
 

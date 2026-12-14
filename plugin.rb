@@ -1,45 +1,52 @@
 # frozen_string_literal: true
 
-# name: zlb-easy-access
-# about: Allows users to access Discourse without email confirmation.
-# meta_topic_id: TODO
-# version: 0.0.1
-# authors: bitcrowd
-# url: https://github.com/voebb/zlb-easy-access
-# required_version: 2.7.0
+# name: wiblio-easy-access
+# about: Let invited members confirm their email after joining and limit unconfirmed accounts.
+# version: 1.1.0
+# authors: Wiblio, bitcrowd (original authors)
+# required_version: 2026.11.0
 
-enabled_site_setting :zlb_easy_access_enabled
+enabled_site_setting :wiblio_easy_access_enabled
 
-module ::ZlbEasyAccess
-  PLUGIN_NAME = "zlb-easy-access"
+module ::WiblioEasyAccess
+  PLUGIN_NAME = "wiblio-easy-access"
+
+  def self.active?
+    SiteSetting.wiblio_easy_access_enabled && SiteSetting.enable_local_logins &&
+      !SiteSetting.enable_discourse_connect && SiteSetting.disable_emails == "no"
+  end
 end
 
-require_relative "lib/zlb_easy_access/engine"
+require_relative "lib/wiblio_easy_access/engine"
 
 after_initialize do
-  # Code which should run after Rails has finished booting
-  InviteRedeemer.singleton_class.prepend(ZlbEasyAccess::InviteRedeemerExtension)
-  SessionController.prepend(ZlbEasyAccess::SessionControllerExtension)
-  UsersController.prepend(ZlbEasyAccess::UsersControllerExtension)
+  InviteRedeemer.singleton_class.prepend(WiblioEasyAccess::InviteRedeemerExtension)
+  SessionController.prepend(WiblioEasyAccess::SessionControllerExtension)
+  UsersController.prepend(WiblioEasyAccess::UsersControllerExtension)
 
-  # Prevent trust_level from going above 0 for unconfirmed users
   register_modifier(
     :recalculate_trust_level,
-    &ZlbEasyAccess::PreventUnconfirmedPromotionExtension::RECALCULATE
+    &WiblioEasyAccess::PreventUnconfirmedPromotionExtension::RECALCULATE
   )
-  Promotion.prepend(ZlbEasyAccess::PreventUnconfirmedPromotionExtension::Review)
+  Promotion.prepend(WiblioEasyAccess::PreventUnconfirmedPromotionExtension::Review)
 
-  add_to_serializer(:current_user, :zlb_easy_access_email_confirmed) { object.email_confirmed? }
-  add_to_serializer(:admin_detailed_user, :zlb_easy_access_email_confirmed) do
-    object.email_confirmed?
+  %i[current_user admin_detailed_user].each do |serializer|
+    add_to_serializer(
+      serializer,
+      :wiblio_easy_access_email_confirmed,
+      include_condition: -> { WiblioEasyAccess.active? },
+    ) { !!object.email_confirmed? }
   end
 
   register_user_custom_field_type(
-    ZlbEasyAccess::EmailBounceHandler::UNCONFIRMED_EMAIL_BOUNCES_KEY,
+    WiblioEasyAccess::EmailBounceHandler::UNCONFIRMED_EMAIL_BOUNCES_KEY,
     :integer,
   )
 
-  on(:email_bounce) do |mail, incoming_email, _email_log|
-    ZlbEasyAccess::EmailBounceHandler.handle_bounce(mail, incoming_email)
+  register_user_custom_field_type(WiblioEasyAccess::EmailBounceHandler::BOUNCE_LOG_IDS_KEY, :json)
+  register_user_custom_field_type(WiblioEasyAccess::EmailBounceHandler::SUSPENSION_ID_KEY, :integer)
+
+  on(:email_bounce) do |mail, incoming_email, email_log|
+    WiblioEasyAccess::EmailBounceHandler.handle_bounce(mail, incoming_email, email_log)
   end
 end

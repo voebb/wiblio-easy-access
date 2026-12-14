@@ -1,16 +1,11 @@
 # frozen_string_literal: true
 
-module ZlbEasyAccess
+module WiblioEasyAccess
   module UsersControllerExtension
     extend ActiveSupport::Concern
 
     def activate_account
-      # Checking that Discourse Connect is not enabled, because there we might also have the case
-      # of users that are signed in, but not have a confirmed email address.
-      # (If the SSO provider set `require_activation` to false.
-      # Those users should never be sent to this action, but preventing it for extra safety.)
-      if SiteSetting.zlb_easy_access_enabled && !SiteSetting.enable_discourse_connect_provider &&
-           logged_in_with_unconfirmed_email?
+      if can_confirm_after_login?
         expires_now
 
         respond_to do |format|
@@ -25,8 +20,7 @@ module ZlbEasyAccess
     def perform_account_activation
       super
     rescue Discourse::NotFound
-      if SiteSetting.zlb_easy_access_enabled && !SiteSetting.enable_discourse_connect_provider &&
-           logged_in_with_unconfirmed_email?
+      if can_confirm_after_login?
         if @user = EmailToken.confirm(params[:token], scope: EmailToken.scopes[:signup])
           @user.enqueue_welcome_message("welcome_user")
 
@@ -41,8 +35,9 @@ module ZlbEasyAccess
 
     private
 
-    def logged_in_with_unconfirmed_email?
-      current_user.present? && !current_user.email_confirmed?
+    def can_confirm_after_login?
+      WiblioEasyAccess.active? && !SiteSetting.enable_discourse_connect_provider &&
+        current_user.present? && !current_user.email_confirmed?
     end
   end
 end

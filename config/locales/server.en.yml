@@ -1,7 +1,8 @@
 en:
   site_settings:
-    zlb_easy_access_unconfirmed_email_bounce_threshold: "Number of email bounces before an unconfirmed user is suspended"
-    zlb_easy_access_delete_unconfirmed_suspended_users_after: "Time after which unconfirmed, suspended users are deleted (Number of days)"
-
-  zlb_easy_access:
+    wiblio_easy_access_enabled: "Allow invited members to confirm their email after joining. Requires local login and outgoing mail for all members. Inactive with DiscourseConnect."
+    wiblio_easy_access_unconfirmed_email_bounce_threshold: "Number of distinct permanent delivery failures to an unconfirmed primary email before Easy Access suspends the account."
+    wiblio_easy_access_auto_delete_bounced_users: "Permanently delete unconfirmed local accounts without posts after the waiting period. Only new bounce suspensions by Easy Access qualify. Staff and manually suspended accounts are excluded."
+    wiblio_easy_access_delete_unconfirmed_suspended_users_after: "Days to wait after Easy Access suspends the account. Applies only when automatic deletion is enabled."
+  wiblio_easy_access:
     unconfirmed_suspension: "You have been suspended, because there is something wrong with the E-Mail address that you provided."

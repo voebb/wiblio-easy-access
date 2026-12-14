@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-module ZlbEasyAccess
+module WiblioEasyAccess
   module PreventUnconfirmedPromotionExtension
     RECALCULATE =
       lambda do |value, user, _promotion|
-        if !user.email_confirmed?
+        if WiblioEasyAccess.active? && !user.email_confirmed?
           return user.update_column(:trust_level, TrustLevel[SiteSetting.default_trust_level])
         end
         value
@@ -12,9 +12,7 @@ module ZlbEasyAccess
 
     module Review
       def review
-        if @user.present? && !@user.email_confirmed? && SiteSetting.zlb_easy_access_enabled
-          return false
-        end
+        return false if WiblioEasyAccess.active? && @user.present? && !@user.email_confirmed?
         super
       end
     end

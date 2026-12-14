@@ -3,7 +3,9 @@
 RSpec.describe "Easy access without immediate email confirmation" do
   before do
     Jobs.run_immediately!
-    SiteSetting.zlb_easy_access_enabled = true
+    # These examples use password-based invitations and reset links.
+    SiteSetting.enable_local_logins_via_code = false
+    SiteSetting.wiblio_easy_access_enabled = true
   end
 
   def wait_for_reset_password_email(user)
@@ -13,7 +15,18 @@ RSpec.describe "Easy access without immediate email confirmation" do
     mail.body.to_s[%r{/u/password-reset/\S+}]
   end
 
-  context "when user register via invitation form" do
+  it "keeps the Discourse email code form when code login is enabled" do
+    SiteSetting.enable_local_logins_via_email = true
+    SiteSetting.enable_local_logins_via_code = true
+    invite = Fabricate(:invite, email: "invited@example.com")
+    invite_form = PageObjects::Pages::InviteForm.new
+    invite_form.open(invite.invite_key)
+
+    expect(invite_form).to have_email_code_request
+    expect(invite_form).to have_no_password_field
+  end
+
+  context "when a user registers via the invitation form" do
     let(:activate_account) { PageObjects::Pages::ActivateAccount.new }
     let(:invite_form) { PageObjects::Pages::InviteForm.new }
     let(:login_form) { PageObjects::Pages::Login.new }
@@ -70,6 +83,7 @@ RSpec.describe "Easy access without immediate email confirmation" do
       invite_form.fill_username("invitee")
       invite_form.fill_password("Supersecurepassword-")
 
+      expect(invite_form).to have_valid_fields
       invite_form.click_create_account
 
       expect(page).to have_content("Super cool topic")
@@ -95,6 +109,7 @@ RSpec.describe "Easy access without immediate email confirmation" do
 
   context "for unconfirmed users" do
     let(:login_form) { PageObjects::Pages::Login.new }
+
     fab!(:user) { Fabricate(:user, email: "foo@bar.baz", password: "supersecurepassword") }
 
     it "can reset password" do
@@ -104,6 +119,7 @@ RSpec.describe "Easy access without immediate email confirmation" do
       find("button.forgot-password-reset").click
 
       reset_password_link = wait_for_reset_password_email(user)
+      expect(reset_password_link).to be_present
       visit reset_password_link
       find(".password-reset .btn-primary").click
       find("#new-account-password").fill_in(with: "newsuperpassword")
@@ -116,9 +132,12 @@ RSpec.describe "Easy access without immediate email confirmation" do
       let(:incoming_email) { Fabricate(:incoming_email, from_address: user.email) }
 
       before do
-        SiteSetting.zlb_easy_access_unconfirmed_email_bounce_threshold = 2
+        SiteSetting.wiblio_easy_access_unconfirmed_email_bounce_threshold = 2
         mail = Email::Receiver.new(email(:bounced_email)).mail
-        2.times { DiscourseEvent.trigger(:email_bounce, mail, incoming_email, nil) }
+        2.times do
+          log = Fabricate(:email_log, user: user, to_address: user.email)
+          DiscourseEvent.trigger(:email_bounce, mail, incoming_email, log)
+        end
       end
 
       it "suspends the user" do
@@ -129,14 +148,22 @@ RSpec.describe "Easy access without immediate email confirmation" do
 
   context "for admins" do
     let(:activate_account) { PageObjects::Pages::ActivateAccount.new }
+
     fab!(:admin)
     fab!(:user)
 
     before { sign_in(admin) }
 
+    it "hides the resend control when email is disabled" do
+      SiteSetting.disable_emails = "yes"
+      visit("/admin/users/#{user.id}/#{user.username}")
+      expect(page).to have_css(".admin-user__details", text: user.username)
+      expect(page).to have_no_css(".w-easy-access")
+    end
+
     it "shows email confirmed status and allows to resend the confirmation mail" do
       visit("/admin/users/#{user.id}/#{user.username}")
-      within(".admin-user-details-outlet") do
+      within(".w-easy-access") do
         expect(page).to have_text("Email confirmed")
         expect(page).to have_text("No")
         expect(page).to have_css("button", text: "Resend confirmation email")
@@ -155,7 +182,7 @@ RSpec.describe "Easy access without immediate email confirmation" do
       end
 
       visit("/admin/users/#{user.id}/#{user.username}")
-      within(".admin-user-details-outlet") do
+      within(".w-easy-access") do
         expect(page).to have_text("Email confirmed")
         expect(page).to have_text("Yes")
         expect(page).to have_no_css("button", text: "Resend confirmation email")

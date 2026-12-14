@@ -3,11 +3,11 @@ de:
     admin:
       site_settings:
         categories:
-          zlb_easy_access: "Zlb Easy Access"
+          wiblio_easy_access: "Wiblio Easy Access"
   js:
-    zlb_easy_access:
+    wiblio_easy_access:
       admin:
-        section_title: "ZLB Easy Access"
-        email_confirmed: "Email bestätigt"
-        resend_email: "Bestätigungs-Email erneut senden"
-        email_sent: "Bestätigungs-Email gesendet!"
+        section_title: "Wiblio Easy Access"
+        email_confirmed: "E-Mail-Adresse bestätigt"
+        resend_email: "Bestätigungs-E-Mail erneut senden"
+        email_sent: "Bestätigungs-E-Mail gesendet!"

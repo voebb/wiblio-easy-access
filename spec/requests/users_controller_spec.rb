@@ -8,8 +8,8 @@ RSpec.describe UsersController do
 
     let(:email_token) { "abc123" }
 
-    context "when zlb_easy_access is enabled" do
-      before { SiteSetting.zlb_easy_access_enabled = true }
+    context "when wiblio_easy_access is enabled" do
+      before { SiteSetting.wiblio_easy_access_enabled = true }
 
       context "when user is logged in but has not confirmed email" do
         before { sign_in(user) }
@@ -63,8 +63,8 @@ RSpec.describe UsersController do
       end
     end
 
-    context "when zlb_easy_access is disabled" do
-      before { SiteSetting.zlb_easy_access_enabled = false }
+    context "when wiblio_easy_access is disabled" do
+      before { SiteSetting.wiblio_easy_access_enabled = false }
 
       context "when user is logged in but has not confirmed email" do
         before { sign_in(user) }
@@ -85,8 +85,8 @@ RSpec.describe UsersController do
 
     before { UsersController.any_instance.stubs(:honeypot_or_challenge_fails?).returns(false) }
 
-    context "when zlb_easy_access is enabled" do
-      before { SiteSetting.zlb_easy_access_enabled = true }
+    context "when wiblio_easy_access is enabled" do
+      before { SiteSetting.wiblio_easy_access_enabled = true }
 
       context "when user is logged in but has not confirmed email" do
         before { sign_in(user) }
@@ -185,8 +185,8 @@ RSpec.describe UsersController do
       end
     end
 
-    context "when zlb_easy_access is disabled" do
-      before { SiteSetting.zlb_easy_access_enabled = false }
+    context "when wiblio_easy_access is disabled" do
+      before { SiteSetting.wiblio_easy_access_enabled = false }
 
       context "when user is logged in but has not confirmed email" do
         before { sign_in(user) }

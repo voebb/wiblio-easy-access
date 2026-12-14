@@ -1,6 +1,8 @@
 de:
   site_settings:
-    zlb_easy_access_unconfirmed_email_bounce_threshold: "Anzahl der fehlgeschlagenen E-Mail Zustellungsversuche bis ein unbestätigter Nutzer gesperrt wird."
-    zlb_easy_access_delete_unconfirmed_suspended_users_after: "Zeit nach der unbestätigte, gesperrte Nutzer gelöscht werden (Anzahl Tage)"
-  zlb_easy_access:
+    wiblio_easy_access_enabled: "Eingeladenen Mitgliedern erlauben, ihre E-Mail-Adresse nach dem Beitritt zu bestätigen. Gilt nur bei lokaler Anmeldung, aktivem Mailversand für alle und ohne DiscourseConnect."
+    wiblio_easy_access_unconfirmed_email_bounce_threshold: "Anzahl verschiedener dauerhaft fehlgeschlagener Zustellungen an die unbestätigte Hauptadresse, ab der Easy Access das Konto sperrt."
+    wiblio_easy_access_auto_delete_bounced_users: "Unbestätigte lokale Konten ohne Beiträge nach Ablauf der Frist endgültig löschen. Gilt nur für neue Sperren durch Easy Access wegen unzustellbarer E-Mails. Manuelle Sperren und Teammitglieder mit Verwaltungsrechten sind ausgenommen."
+    wiblio_easy_access_delete_unconfirmed_suspended_users_after: "Wartezeit in Tagen ab der Sperre durch Easy Access. Wirkt nur bei aktivierter automatischer Löschung."
+  wiblio_easy_access:
     unconfirmed_suspension: "Du wurdest gesperrt, da etwas mit der E-Mail-Adresse, die du angegeben hast, nicht stimmt."

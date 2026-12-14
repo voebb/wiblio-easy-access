@@ -7,9 +7,6 @@ on:
 
 jobs:
   ci:
-    uses: voebb/discourse-workflows/.github/workflows/scheduled-build.yml@main
+    uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
     with:
-      floating_ref: release
-      label: "Daily build"
-    secrets:
-      slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
+      core_ref: release

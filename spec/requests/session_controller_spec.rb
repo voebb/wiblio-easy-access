@@ -8,8 +8,8 @@ RSpec.describe SessionController do
 
     let(:params) { { login: user.username, password: "myawesomepassword" } }
 
-    context "when zlb_easy_access is enabled" do
-      before { SiteSetting.zlb_easy_access_enabled = true }
+    context "when wiblio_easy_access is enabled" do
+      before { SiteSetting.wiblio_easy_access_enabled = true }
 
       context "when user is active but has not confirmed email" do
         it "logs in the user" do
@@ -60,8 +60,8 @@ RSpec.describe SessionController do
       end
     end
 
-    context "when zlb_easy_access is disabled" do
-      before { SiteSetting.zlb_easy_access_enabled = false }
+    context "when wiblio_easy_access is disabled" do
+      before { SiteSetting.wiblio_easy_access_enabled = false }
 
       context "when user is active but has not confirmed email" do
         it "returns the not activated error" do

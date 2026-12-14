@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe ZlbEasyAccess::SessionControllerExtension do
+RSpec.describe WiblioEasyAccess::SessionControllerExtension do
   let(:test_class) do
     Class
       .new do
@@ -19,8 +19,8 @@ RSpec.describe ZlbEasyAccess::SessionControllerExtension do
     let(:instance) { test_class.new }
     let(:user) { instance_double(User, active?: true) }
 
-    context "when zlb_easy_access is enabled" do
-      before { SiteSetting.zlb_easy_access_enabled = true }
+    context "when wiblio_easy_access is enabled" do
+      before { SiteSetting.wiblio_easy_access_enabled = true }
 
       context "when user is active" do
         it "logs in the user" do
@@ -28,6 +28,13 @@ RSpec.describe ZlbEasyAccess::SessionControllerExtension do
           expect(instance.login_called_with).to eq(user)
           expect(instance.super_called_with).to be_nil
         end
+      end
+
+      it "keeps the core login checks when local login is disabled" do
+        SiteSetting.enable_local_logins = false
+        instance.not_activated(user)
+        expect(instance.super_called_with).to eq(user)
+        expect(instance.login_called_with).to be_nil
       end
 
       context "when user is not active" do
@@ -51,8 +58,8 @@ RSpec.describe ZlbEasyAccess::SessionControllerExtension do
       end
     end
 
-    context "when zlb_easy_access is disabled" do
-      before { SiteSetting.zlb_easy_access_enabled = false }
+    context "when wiblio_easy_access is disabled" do
+      before { SiteSetting.wiblio_easy_access_enabled = false }
 
       it "falls through to super" do
         instance.not_activated(user)

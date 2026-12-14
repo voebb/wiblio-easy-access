@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe ZlbEasyAccess::InviteRedeemerExtension do
+RSpec.describe WiblioEasyAccess::InviteRedeemerExtension do
   describe ".create_user_from_invite" do
     subject(:user) do
       InviteRedeemer.create_user_from_invite(
@@ -16,11 +16,16 @@ RSpec.describe ZlbEasyAccess::InviteRedeemerExtension do
     let(:password) { "supersecurepassword" }
     let(:email_token) { nil }
 
-    context "when zlb_easy_access is enabled" do
-      before { SiteSetting.zlb_easy_access_enabled = true }
+    context "when wiblio_easy_access is enabled" do
+      before { SiteSetting.wiblio_easy_access_enabled = true }
 
       context "when invite is a link invite" do
         fab!(:invite) { Fabricate(:invite, email: nil, email_token: nil) }
+
+        it "leaves activation to Discourse when mail cannot reach members" do
+          SiteSetting.disable_emails = "non-staff"
+          expect(user).not_to be_active
+        end
 
         it "activates the user immediately and sends signup email" do
           expect_enqueued_with(job: :critical_user_email, args: { type: "signup" }) do
@@ -103,10 +108,10 @@ RSpec.describe ZlbEasyAccess::InviteRedeemerExtension do
       end
     end
 
-    context "when zlb_easy_access is disabled" do
+    context "when wiblio_easy_access is disabled" do
       fab!(:invite) { Fabricate(:invite, email: "invitee@example.com") }
 
-      before { SiteSetting.zlb_easy_access_enabled = false }
+      before { SiteSetting.wiblio_easy_access_enabled = false }
 
       it "behaves like default discourse" do
         # non active users get the email job enqueued later, see InvitesController.post_process_invite
