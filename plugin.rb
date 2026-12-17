@@ -3,8 +3,10 @@
 # name: wiblio-easy-access
 # about: Let invited members confirm their email after joining and limit unconfirmed accounts.
 # version: 1.1.0
-# authors: Wiblio, bitcrowd (original authors)
+# authors: Wiblio
 # required_version: 2026.11.0
+
+# Original by bitcrowd. Further development by enstef.
 
 enabled_site_setting :wiblio_easy_access_enabled
 
